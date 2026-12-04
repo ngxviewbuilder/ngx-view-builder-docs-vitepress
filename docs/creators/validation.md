@@ -64,6 +64,12 @@ The last pattern (*filled AND wrong*) makes a rule optional: it only fires once 
 | `onChange` | when the value changes |
 | `onInput` | on every keystroke |
 
+### Hidden fields
+
+A field that is hidden, on its own or because its panel or page is hidden, is not checked and does not hold up **Validate** or **Submit**.
+
+When such a field comes into view after the form was checked, it stays neutral while it is empty: the error shows once the person types in it or leaves it, or when the form is checked again. A field that comes into view with a value is checked straight away.
+
 ## Input masks vs. validators
 
 Masks (Text element) *prevent* wrong input while typing; validators *check* afterwards. For strict formats use both: a `date` mask plus a `pattern` validator.
