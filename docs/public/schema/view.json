@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://ngxviewbuilder.io/schema/view.json",
-  "title": "NGX View Builder view (1.0.0-rc.0)",
+  "title": "NGX View Builder view (1.1.2)",
   "description": "A view for @ngxviewbuilder/runtime: pages lay out rows of columns, each column places one element by name.",
   "type": "object",
   "required": [
@@ -171,7 +171,7 @@
         },
         "condition": {
           "type": "string",
-          "description": "Expression for a custom validator: true means valid."
+          "description": "Expression for a custom validator: the error message shows while it is true."
         },
         "applyIf": {
           "type": "string",
