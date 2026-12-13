@@ -6,7 +6,7 @@ sidebar: false
 
 # Terms of Sale
 
-*Last updated: 21 October 2026*
+*Last updated: 13 December 2026*
 
 These terms apply when you buy a license for the NGX View Builder builder (`@ngxviewbuilder/designer` and the plugins that follow it) on **ngxviewbuilder.io** or **console.ngxviewbuilder.io**.
 
@@ -14,7 +14,9 @@ These terms apply when you buy a license for the NGX View Builder builder (`@ngx
 
 NGX View Builder is made by **Heyde Labs, MB**, company code 308168362, Europos pr. 34-47, LT-46370 Kaunas, Lithuania ("we", "us"). You can reach us at **[info@heydelabs.com](mailto:info@heydelabs.com)**.
 
-Our order process is conducted by our online reseller **Paddle.com**. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. When you pay, you also accept [Paddle's buyer terms](https://www.paddle.com/legal/buyer-terms), and the invoice comes from Paddle.
+Orders placed in the online checkout are conducted by our online reseller **Paddle.com**. Paddle.com is the Merchant of Record for those orders. Paddle provides all customer service inquiries and handles returns for them. When you pay there, you also accept [Paddle's buyer terms](https://www.paddle.com/legal/buyer-terms), and the invoice comes from Paddle.
+
+If your organization cannot pay online, you can pay by bank transfer instead. Write to [info@heydelabs.com](mailto:info@heydelabs.com) with your company details and the number of developers, and we send you a pro forma invoice. For these orders Heyde Labs, MB sells the license to you directly and issues the final invoice itself; Paddle is not involved.
 
 ## What you buy
 
@@ -27,11 +29,13 @@ A license is for one developer (one seat). A team buys one seat per developer wh
 
 The runtime (`@ngxviewbuilder/runtime`) is free and needs no license. Applications that only render views never need one.
 
-Prices are in euros. In the EU, the UK and other countries where prices are usually shown with tax, they include VAT. Elsewhere, sales tax is added at checkout where it applies. Paddle works out the tax for your country and shows the final amount before you pay. With a valid EU VAT number entered at checkout, the VAT is taken off.
+Prices are in euros. In the EU, the UK and other countries where prices are usually shown with tax, they include VAT. Elsewhere, sales tax is added at checkout where it applies. Paddle works out the tax for your country and shows the final amount before you pay. With a valid EU VAT number entered at checkout, the VAT is taken off. On a pro forma invoice the same prices apply, and the invoice shows the final amount and any tax that applies to it.
 
 ## How you get the license
 
 Once Paddle confirms the payment, we create an account in the console for the e-mail address used at checkout (or add the license to the account you already have) and send you a link to set your password. Your license keys are in the console, one per seat. This usually takes a minute or two. If nothing arrives within an hour, write to us.
+
+When you pay by bank transfer, the same happens within one business day after the payment reaches our account. The pro forma invoice is valid for 14 days.
 
 ## How you may use it
 
