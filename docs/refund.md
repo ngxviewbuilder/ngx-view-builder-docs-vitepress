@@ -6,7 +6,7 @@ sidebar: false
 
 # Refund Policy
 
-*Last updated: 21 October 2026*
+*Last updated: 13 December 2026*
 
 If the builder turns out not to be right for you, you get your money back.
 
@@ -21,7 +21,9 @@ Pick whichever is easier:
 - reply to the receipt Paddle sent you, or look up the order at [paddle.net](https://paddle.net);
 - or write to us at **[info@heydelabs.com](mailto:info@heydelabs.com)** with your order number or the e-mail address you paid with.
 
-Our orders are processed by Paddle.com, our Merchant of Record, so the refund is paid out by Paddle to the card or account you paid with. It usually shows up within 5 to 10 business days, depending on your bank.
+Orders from the online checkout are processed by Paddle.com, our Merchant of Record, so the refund is paid out by Paddle to the card or account you paid with. It usually shows up within 5 to 10 business days, depending on your bank.
+
+If you paid a pro forma invoice by bank transfer, write to us. We transfer the money back to the account it came from, within 14 days of your request, and send you a credit note.
 
 ## What happens to the license
 
@@ -33,4 +35,4 @@ After 14 days we do not refund licenses, except where the law requires it or whe
 
 ## Who handles it
 
-The license is sold by Heyde Labs, MB ([Terms of Sale](/terms)) and the payment is handled by Paddle.com. Questions about this policy: [info@heydelabs.com](mailto:info@heydelabs.com).
+The license is sold by Heyde Labs, MB ([Terms of Sale](/terms)). Payments in the online checkout are handled by Paddle.com; bank transfers come to us directly. Questions about this policy: [info@heydelabs.com](mailto:info@heydelabs.com).

@@ -6,7 +6,7 @@ sidebar: false
 
 # Privacy Policy
 
-*Last updated: 30 October 2026*
+*Last updated: 13 December 2026*
 
 This policy covers **ngxviewbuilder.io**, **demo.ngxviewbuilder.io** and **console.ngxviewbuilder.io** (together, "the Site"), operated by Heyde Labs, MB, company code 308168362, Europos pr. 34-47, LT-46370 Kaunas, Lithuania, the company behind NGX View Builder ("we", "us"). For questions, contact **[info@heydelabs.com](mailto:info@heydelabs.com)**.
 
@@ -16,7 +16,7 @@ This policy covers **ngxviewbuilder.io**, **demo.ngxviewbuilder.io** and **conso
 
 **Live demo.** The structure you build in the demo (`/demo`) is saved only in your browser's local storage. We do not receive, store, or process it on any server.
 
-**Buying a license and the console.** When you buy a license we keep what we need to deliver and support it: your name, e-mail address and company (and VAT number, if you give one), your order and its amount, the licenses and keys issued, the people you add to your organization, and the support conversations you start in the console. We never see your card or bank details: payment happens in Paddle's checkout, and Paddle.com processes it as our Merchant of Record under [its own privacy policy](https://www.paddle.com/legal/privacy).
+**Buying a license and the console.** When you buy a license we keep what we need to deliver and support it: your name, e-mail address and company (and VAT number, if you give one), your order and its amount, the licenses and keys issued, the people you add to your organization, and the support conversations you start in the console. We never see your card details: payment happens in Paddle's checkout, and Paddle.com processes it as our Merchant of Record under [its own privacy policy](https://www.paddle.com/legal/privacy). If you ask for a pro forma invoice and pay by bank transfer, we also keep your company's billing details and the payer's name and bank account as they appear on the transfer, because accounting law requires it.
 
 **License checks.** The builder can send its license key and the domain it runs on (`window.location.hostname`) to our license service, and the hosted AI access (MCP) server checks the key the same way. We use this only to confirm that the key is genuine and active.
 
@@ -38,7 +38,7 @@ Analytics processing relies on your **consent** (GDPR Art. 6(1)(a)), which you c
 
 ## Third parties
 
-**Paddle.com** sells the licenses for us as Merchant of Record and handles payments, invoices, taxes and refunds. E-mails from the console (sign-in links, receipts for license changes, support replies) are sent through **Resend**, with click and open tracking turned off. We use **Google Analytics** (Google Ireland Limited) as a data processor for the analytics described above. Google's own privacy policy and data-transfer safeguards apply to its processing: [policies.google.com/privacy](https://policies.google.com/privacy). Video lessons in the documentation are hosted on **YouTube** (Google Ireland Limited). A page with a lesson shows only a picture stored on this site; the YouTube player loads from youtube-nocookie.com when you press play, and from then on YouTube's privacy policy applies to that video. We do not sell your data or share it with anyone else.
+**Paddle.com** sells the licenses for us as Merchant of Record in the online checkout and handles those payments, invoices, taxes and refunds. E-mails from the console (sign-in links, receipts for license changes, support replies) are sent through **Resend**, with click and open tracking turned off. We use **Google Analytics** (Google Ireland Limited) as a data processor for the analytics described above. Google's own privacy policy and data-transfer safeguards apply to its processing: [policies.google.com/privacy](https://policies.google.com/privacy). Video lessons in the documentation are hosted on **YouTube** (Google Ireland Limited). A page with a lesson shows only a picture stored on this site; the YouTube player loads from youtube-nocookie.com when you press play, and from then on YouTube's privacy policy applies to that video. We do not sell your data or share it with anyone else.
 
 ## Retention
 
