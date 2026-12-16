@@ -6,7 +6,7 @@ import videoData from "./videos.json";
 
 const SITE_URL = "https://ngxviewbuilder.io";
 const SITE_DESCRIPTION =
-  "NGX View Builder is a visual, drag-and-drop form and view builder for Angular. Design forms, dashboards, and data tables as JSON in a low-code builder, and render them natively with a full Angular runtime.";
+  "NGX View Builder is an open source (MIT), visual, drag-and-drop form and view builder for Angular. Design forms, dashboards, and data tables as JSON in a low-code builder, and render them natively with a full Angular runtime.";
 // Served by the landing build that is deployed next to these docs (projects/landing/public/brand).
 const OG_IMAGE = `${SITE_URL}/brand/og.png`;
 
@@ -20,8 +20,10 @@ const STRUCTURED_DATA = {
   image: OG_IMAGE,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web",
+  license: "https://opensource.org/licenses/MIT",
+  isAccessibleForFree: true,
   keywords:
-    "Angular form builder, Angular view builder, Angular dashboard builder, low-code Angular, drag-and-drop form builder, JSON schema forms",
+    "open source Angular form builder, MIT, Angular form builder, Angular view builder, Angular dashboard builder, low-code Angular, drag-and-drop form builder, JSON schema forms",
   featureList: [
     "Drag-and-drop visual form and view builder for Angular",
     "48 elements: inputs, choices, data tables, charts, KPI cards, tabs, steppers",
@@ -30,7 +32,7 @@ const STRUCTURED_DATA = {
     "Native Angular runtime with a typed API service and 59 events",
   ],
   sameAs: [
-    "https://github.com/ngxviewbuilder/ngx-view-builder-community",
+    "https://github.com/ngxviewbuilder/ngx-view-builder",
     "https://www.linkedin.com/company/ngx-view-builder/",
     "https://www.youtube.com/@ngxviewbuilder",
   ],
@@ -93,7 +95,7 @@ export default defineConfig({
     ["link", { rel: "apple-touch-icon", href: "/apple-touch-icon.png" }],
     ["meta", { name: "theme-color", content: "#1554ff" }],
     ["meta", { name: "google-site-verification", content: "Gu0m-v64N5w1PHAX9p0uPPm-epZSUrNr1v-IZqBGLdw" }],
-    ["meta", { name: "keywords", content: "Angular form builder, Angular view builder, Angular dashboard builder, drag-and-drop form builder, low-code Angular, JSON schema forms, visual view builder, Angular data table builder, Angular low-code builder" }],
+    ["meta", { name: "keywords", content: "open source Angular form builder, MIT, Angular form builder, Angular view builder, Angular dashboard builder, drag-and-drop form builder, low-code Angular, JSON schema forms, visual view builder, Angular data table builder, Angular low-code builder" }],
     // Site-wide Open Graph. Per-page og:title / og:description / og:url and the
     // canonical link are added in transformPageData below so every page reflects
     // its own content instead of the home page's.
@@ -215,7 +217,7 @@ export default defineConfig({
       { text: "Demo", link: "/demo", activeMatch: "/demo" },
       {
         text: "Community",
-        link: "https://github.com/ngxviewbuilder/ngx-view-builder-community",
+        link: "https://github.com/ngxviewbuilder/ngx-view-builder",
       },
       // Log In hidden for the demo-preview launch; restore with the deployed
       // portal URL when the full product ships:
@@ -348,7 +350,7 @@ export default defineConfig({
               text: "Schema versioning",
               link: "/developers/schema-versioning",
             },
-            { text: "Licensing", link: "/developers/licensing" },
+            { text: "License (MIT)", link: "/developers/licensing" },
           ],
         },
         {
@@ -456,8 +458,8 @@ export default defineConfig({
     lastUpdated: { formatOptions: { dateStyle: "medium" } },
     footer: {
       message:
-        'Documentation for NGX View Builder. Found a bug or have an idea? <a href="https://github.com/ngxviewbuilder/ngx-view-builder-community/issues" target="_blank" rel="noopener">Open an issue</a>. ' +
-        '<a href="https://github.com/ngxviewbuilder/ngx-view-builder-community/releases" target="_blank" rel="noopener">Releases</a> · <a href="/developers/licensing">License</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/privacy">Privacy</a> · <a href="mailto:info@heydelabs.com">info@heydelabs.com</a>',
+        'NGX View Builder is open source under the MIT license. Found a bug or have an idea? <a href="https://github.com/ngxviewbuilder/ngx-view-builder/issues" target="_blank" rel="noopener">Open an issue</a>. ' +
+        '<a href="https://github.com/ngxviewbuilder/ngx-view-builder/releases" target="_blank" rel="noopener">Releases</a> · <a href="/developers/licensing">MIT license</a> · <a href="/privacy">Privacy</a> · <a href="mailto:info@heydelabs.com">info@heydelabs.com</a>',
       copyright: `© ${new Date().getFullYear()} Heyde Labs, MB · NGX View Builder`,
     },
   },

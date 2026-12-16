@@ -80,9 +80,9 @@ Dialog mode is useful when a developer embeds the view as a popup (e.g. "New cli
 
 ## AI access (MCP)
 
-This group lets an AI client such as Claude work in the builder with you: add fields, set up logic, fix a layout, while you watch the canvas change. There is no chat inside the builder; you talk to the AI in your own AI app, and it drives the builder over MCP. AI access is included with an active designer license, at no extra cost.
+This group lets an AI client such as Claude work in the builder with you: add fields, set up logic, fix a layout, while you watch the canvas change. There is no chat inside the builder; you talk to the AI in your own AI app, and it drives the builder over MCP. AI access is free, like the rest of NGX View Builder.
 
-If nothing is connected yet, the group has one button, **Connect**. It links this tab to our hosted MCP server. The button only shows when the builder has a genuine license key that has not expired; otherwise the group tells you what is missing (no key, a key that is not valid, or a license that ran out). Your developers can also point the builder at an MCP server of their own (see [MCP bridge](../developers/ai-command-api#connecting-the-builder)), in which case it connects without the button.
+If nothing is connected yet, the group has one button, **Connect**. It links this tab to our hosted MCP server. Your developers can also point the builder at an MCP server of their own (see [MCP bridge](../developers/ai-command-api#connecting-the-builder)), in which case it connects without the button.
 
 Once connected, the group shows:
 
@@ -90,7 +90,7 @@ Once connected, the group shows:
 | --- | --- |
 | **Status** | Whether the builder reached the MCP server, and which AI clients are connected right now. |
 | **Server URL** | The address you add to your AI client once. |
-| **Session key** | A key like `NVB-K990-RPNH-N2T7` that belongs to this browser tab. **Copy** puts it on the clipboard. It only appears once the server has accepted your license. |
+| **Session key** | A key like `NVB-K990-RPNH-N2T7` that belongs to this browser tab. **Copy** puts it on the clipboard. It only appears once the server has accepted the connection. |
 | **New key** | Disconnects every AI client and gives the tab a fresh key. |
 | **Disconnect** | Closes the connection. Press **Connect** to open it again. |
 
@@ -110,8 +110,6 @@ Typing mistakes in the key are forgiven: lower case, spaces or missing dashes al
 - **Claude cannot save.** It edits the view in your tab. Nothing is stored until you press Save yourself, and every batch of its changes is a single undo step, so Ctrl+Z takes back a whole change at once.
 - **Reloading the page keeps the connection.** The key stays the same for as long as the tab is open, so you do not have to pair again after a refresh.
 - **A key lasts 24 hours.** After that the tab gets a new one on its own and Claude asks for it again.
-- **Seats are shared by your team.** A license lets as many browsers use AI access at once as it has seats, and all your tabs in one browser count once. If every seat is taken, this group tells you so and connects by itself as soon as a colleague disconnects.
-- **The license is checked while you work.** If it is revoked or runs out, the connection closes and this group says why.
 - **A new tab gets a new key.** If you open the builder in another tab and want Claude to work there, give it that tab's key.
 - **To cut access, press New key.** Every connected client loses access immediately. Closing the tab does the same.
 - Treat the key like a password for as long as the tab is open: whoever has it can edit that view.

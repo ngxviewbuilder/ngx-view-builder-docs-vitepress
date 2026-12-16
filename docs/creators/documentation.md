@@ -7,8 +7,6 @@ description: Describe what each field is for and copy a ready field reference in
 
 Analysts usually keep a separate document that explains each field of a form: what it means, who fills it in, where the value goes. The Documentation plugin lets you write that next to the field itself and turns it into a field reference table you can paste into Confluence.
 
-It needs a license key in the builder settings (see [Licensing](../developers/licensing#licensed-plugins)).
-
 ## Where the text is kept
 
 The descriptions are **not** written into the view JSON. They live in their own document, keyed by the view code and the element names, and your developer decides where it is saved (usually your server, so the whole team shares it). The view stays exactly what the runtime renders. If the save status says **Kept in this browser**, nothing is shared yet; ask your developer to connect a storage.

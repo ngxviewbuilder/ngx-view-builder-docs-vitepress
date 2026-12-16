@@ -93,7 +93,7 @@ readonly builderSettings: INgxViewBuilderBuilderSettings = {
 };
 ```
 
-The license key usually goes in `provideNgxViewBuilderDesigner({ licenseKey })`, once for the app, and `mcp` can go there too. Both still work in `runtimeSettings`, which wins for that one builder. See [Licensing](./licensing#supplying-the-key).
+`mcp` can also go in `provideNgxViewBuilderDesigner({ mcp })`, once for the app. In `runtimeSettings` it wins for that one builder.
 
 `mcp` is optional. With it, the builder connects to an MCP server while it is on screen and shows a session key under Settings → AI access (MCP), which a person gives to their AI client to let it edit the view. See [AI command API](./ai-command-api#connecting-the-builder).
 

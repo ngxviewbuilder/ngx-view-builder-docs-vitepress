@@ -6,7 +6,7 @@
 // pagrindiniame, kaip anksciau buvo su hero LaunchBadges.
 import { computed, onMounted, ref } from 'vue';
 
-const REPO = 'ngxviewbuilder/ngx-view-builder-community';
+const REPO = 'ngxviewbuilder/ngx-view-builder';
 const REPO_URL = `https://github.com/${REPO}`;
 
 // Neautentifikuota GitHub API leidzia 60 uzklausu per valanda vienam IP, o sis

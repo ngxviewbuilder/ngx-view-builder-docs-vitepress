@@ -5,13 +5,13 @@ description: Embed the Angular form and view builder, render saved views with a 
 
 # Introduction for developers
 
-NGX View Builder is an Angular library with two halves, and each half is its own npm
-package:
+NGX View Builder is an open source Angular library under the [MIT license](./licensing).
+It has two halves, and each half is its own npm package:
 
 - **`@ngxviewbuilder/runtime`**: the engine that renders a saved view definition
-  (JSON) to end users. Free forever, no license key.
+  (JSON) to end users.
 - **`@ngxviewbuilder/designer`**: the visual editor your creators use to design those
-  views. Commercially licensed, and it depends on the runtime.
+  views. It depends on the runtime.
 
 Install one or both depending on what your app does. Most applications render views and
 never open the editor, so they only need the runtime. See
@@ -51,7 +51,7 @@ Your app (via outputs and NgxViewBuilderApiService)
 ```
 
 The JSON in the middle is the whole contract between the two packages, which is why an
-app on either side of it can be deployed and licensed independently of the other.
+app on either side of it can be deployed independently of the other.
 
 ## What you can extend
 

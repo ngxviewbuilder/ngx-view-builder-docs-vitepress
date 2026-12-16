@@ -23,7 +23,7 @@ providers: [
 ],
 ```
 
-Like the Logic map, it needs a genuine license key in the builder settings ([Licensed plugins](./licensing#licensed-plugins)) and brings `@ngxviewbuilder/plugin-shared` along.
+Like the Logic map, it brings `@ngxviewbuilder/plugin-shared` along.
 
 ## Where the documentation is kept
 

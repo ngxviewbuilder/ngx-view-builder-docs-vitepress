@@ -7,7 +7,7 @@ description: "Browse your application's REST API in the NGX View Builder API tab
 
 When your developers describe their REST API with OpenAPI, the builder can read that description for you. You see every endpoint the application offers, what it expects and what it answers, and you connect a form to one of them without asking anybody for a URL.
 
-It comes with the OpenAPI plugin and needs a license key in the builder settings (see [Licensing](../developers/licensing#licensed-plugins)). Without one, the tab says what is missing.
+It comes with the OpenAPI plugin.
 
 ## The API tab
 

@@ -7,7 +7,7 @@ description: "The NGX View Builder logic map shows on one canvas how fields depe
 
 A large form hides its logic in dozens of property panels: this field shows when that one is filled in, that total is calculated from three others, a button calls a data source and puts the answer somewhere else. The **Logic map** tab puts all of it on one canvas, so you can see how the form works without opening every element.
 
-It comes with the Logic map plugin and needs a license key in the builder settings (see [Licensing](../developers/licensing#licensed-plugins)). Without one, the tab says what is missing.
+It comes with the Logic map plugin.
 
 ## Reading the map
 

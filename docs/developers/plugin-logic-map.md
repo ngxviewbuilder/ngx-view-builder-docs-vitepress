@@ -1,6 +1,6 @@
 ---
 title: Logic map plugin
-description: Install the Logic map tab, its license rule, translations and what AI clients can do with it.
+description: Install the Logic map tab, its translations and what AI clients can do with it.
 ---
 
 # Logic map plugin
@@ -20,10 +20,6 @@ providers: [provideNgxViewBuilderLogicMap()],
 ```
 
 That is all: the plugin reads the view in the builder and keeps itself current as it changes. It brings `@ngxviewbuilder/plugin-shared` along, which holds the logic analysis it shares with the Documentation plugin.
-
-## License
-
-The tab works with a genuine, unexpired license key in the builder settings, the same rule as [AI access](./licensing#ai-access). Without one it shows what is missing and how to add the key; nothing else in the designer changes. See [Licensed plugins](./licensing#licensed-plugins).
 
 ## The analysis on its own
 
@@ -51,5 +47,3 @@ The plugin registers itself for AI clients as `logicMap` ([AI plugins](./ai-comm
 
 - **read** returns the graph in a compact shape. With `{ "element": "annualRevenue" }` it returns that element with its rules and everything upstream and downstream; with `{ "kind": "visibility" }` only those links.
 - **show** opens the Logic map for the person with one element selected, while the model explains how it works.
-
-Both answer with a clear reason when the license key is missing.
