@@ -47,10 +47,10 @@ Every page below is also served as plain Markdown: add `.md` to its URL (`https:
 - [Extensions overview](https://ngxviewbuilder.io/developers/extensions): One config object registers everything custom, from elements and functions to properties, icons, and tabs.
 - [Custom SVG icons](https://ngxviewbuilder.io/developers/icons): Register custom SVG icons in NGX View Builder by name, inline or from an asset folder, and use them on elements, buttons and in the builder.
 - [Installation](https://ngxviewbuilder.io/developers/installation): Install NGX View Builder in an Angular app: the runtime and designer packages, providers, the global stylesheet, initialization and plugins.
-- [Licensing](https://ngxviewbuilder.io/developers/licensing): How NGX View Builder licensing works: what is free, how to supply and validate the license key, perpetual fallback, and what end users see.
+- [License](https://ngxviewbuilder.io/developers/licensing): NGX View Builder is open source under the MIT license: the runtime, the builder, every plugin and the MCP server. No license key, no watermark, free for any use.
 - [Building a plugin](https://ngxviewbuilder.io/developers/plugin-development): Build your own NGX View Builder plugin: a designer tab, a properties panel section, AI client access, translations and packaging as an npm library.
 - [Documentation plugin](https://ngxviewbuilder.io/developers/plugin-docs): Field documentation kept apart from the view JSON, its storage on your server, the document format and AI access.
-- [Logic map plugin](https://ngxviewbuilder.io/developers/plugin-logic-map): Install the Logic map tab, its license rule, translations and what AI clients can do with it.
+- [Logic map plugin](https://ngxviewbuilder.io/developers/plugin-logic-map): Install the Logic map tab, its translations and what AI clients can do with it.
 - [OpenAPI plugin](https://ngxviewbuilder.io/developers/plugin-openapi): Install the OpenAPI plugin: an API tab that browses your REST API like Swagger and an endpoint search that fills in data sources from your OpenAPI description.
 - [Templates plugin reference](https://ngxviewbuilder.io/developers/plugin-templates): Full syntax reference for the Templates plugin  control flow, translations, click actions  plus how to persist templates to your own database.
 - [Using plugins](https://ngxviewbuilder.io/developers/plugins): The official plugins (Templates, Logic map, Documentation, OpenAPI) and how the plugin system works.
@@ -104,8 +104,6 @@ Every page below is also served as plain Markdown: add `.md` to its URL (`https:
 
 - [Live demo](https://ngxviewbuilder.io/demo): Try the Angular form and view builder in your browser. Build a view in the Builder tab, then switch to Runtime to see it exactly as your end users would.
 - [Privacy Policy](https://ngxviewbuilder.io/privacy): How ngxviewbuilder.io handles analytics, cookies, and the data you enter in the live demo.
-- [Refund Policy](https://ngxviewbuilder.io/refund): Full refund within 14 days of buying an NGX View Builder license, no questions asked.
-- [Terms of Sale](https://ngxviewbuilder.io/terms): The terms that apply when you buy an NGX View Builder license, sold by Heyde Labs, MB through Paddle.
 
 ## Single-file bundles
 

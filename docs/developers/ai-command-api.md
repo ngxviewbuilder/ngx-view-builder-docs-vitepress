@@ -46,13 +46,12 @@ The server also offers prompts, which clients that support them show as slash co
 
 ## Connecting the builder
 
-The bridge connects only while `<ngx-view-builder-designer>` is mounted, and only for a license key that is genuine and not expired: AI access comes with an active designer license. A runtime only host never opens one, no matter who calls what. Leaving the builder closes it again.
+The bridge connects only while `<ngx-view-builder-designer>` is mounted. A runtime only host never opens one, no matter who calls what. Leaving the builder closes it again.
 
-There are two ways to open it. With nothing but the license key configured, the person presses **Connect** under Settings → AI access (MCP) and the builder dials our hosted server, `wss://mcp.ngxviewbuilder.io/bridge`. The hosted server asks the license console about the key before it pairs anything, and again every hour. A host that runs its own server gives the builder its address instead, and the builder connects on its own:
+There are two ways to open it. With nothing configured, the person presses **Connect** under Settings → AI access (MCP) and the builder dials our hosted server, `wss://mcp.ngxviewbuilder.io/bridge`, free for everyone. A host that runs its own server gives the builder its address instead, and the builder connects on its own:
 
 ```ts
 provideNgxViewBuilderDesigner({
-  licenseKey: 'NVB-...',
   mcp: {
     url: 'wss://mcp.example.com/bridge',
     client: { app: 'Back office', page: 'Order form' },
@@ -68,7 +67,7 @@ The same `mcp` object also works in a builder's `runtimeSettings`, which wins fo
 | `client` | App and page labels. The AI client sees them after pairing, which helps a person with several builder tabs open tell which one is being driven. |
 | `sessionKey` | A key your own backend issued. See [Keys from your backend](#keys-from-your-backend). |
 
-`NgxViewBuilderMcpBridgeService` (from `@ngxviewbuilder/designer`) exposes the connection as signals, in case you want your own indicator somewhere in the host app: `status`, `sessionKey`, `clientUrl`, `pairedClients`, `isPaired`, `aiBusy`, `licenseProblem` and `lastError`. The builder's own header already shows an **AI connected** badge while a client is paired. `regenerateKey()` does what the **New key** button does.
+`NgxViewBuilderMcpBridgeService` (from `@ngxviewbuilder/designer`) exposes the connection as signals, in case you want your own indicator somewhere in the host app: `status`, `sessionKey`, `clientUrl`, `pairedClients`, `isPaired`, `aiBusy`, `accessProblem` and `lastError`. The builder's own header already shows an **AI connected** badge while a client is paired. `regenerateKey()` does what the **New key** button does.
 
 ## Pairing
 
@@ -202,11 +201,9 @@ What it does hold, in memory only, is what it needs to route calls and enforce l
 - the open builder tabs and their pairing keys, and which AI connection is paired with which tab;
 - for ChatGPT and Codex, the anonymous conversation and user ids OpenAI sends with each call, so a pairing outlives the single call it was made on;
 - how many calls each tab made in the current hour;
-- how many browsers use each license right now (by license number), for the seat limit;
-- the license service's answer about a key, for ten minutes, so it is not asked on every connection;
 - Ask AI requests until they are answered, cancelled or five minutes old.
 
-A restart clears all of it. The server's log records only connection events: a tab opened or closed, a license refused or full, with the license number and a shortened key such as `NVB-…TWN5`. Structures, data, commands, screenshots, Ask AI requests and answers never appear in it.
+A restart clears all of it. The server's log records only connection events: a tab opened or closed, or turned away by a limit, with a shortened key such as `NVB-…TWN5`. Structures, data, commands, screenshots, Ask AI requests and answers never appear in it.
 
 Your conversation with the AI stays between you and your AI provider. The server only sees the tool calls the AI makes, while they are in transit. If even that should not leave your network, run the server yourself, as described below, and point the builder at it.
 
@@ -229,18 +226,13 @@ It listens on port 3200 by default, with the MCP endpoint at `/mcp` and the buil
 | `NVB_MCP_CHARACTER_LIMIT` | `60000` | Longest tool answer before it is cut, with a note telling the model to ask for a narrower slice. |
 | `NVB_MCP_CLIENT_IDLE_TIMEOUT_MS` | `43200000` | An MCP session nobody used for this long is closed, pairing included. |
 | `NVB_MCP_KEY_TTL_MS` | `86400000` | How long a pairing key is valid. |
-| `NVB_LICENSE_CHECK_URL` | empty | Where to ask whether a license key is active. Empty turns the license check off, so a self hosted server pairs any builder. |
-| `NVB_LICENSE_CHECK_TOKEN` | empty | Shared secret sent with that request as `x-internal-token`. |
-| `NVB_LICENSE_CACHE_TTL_MS` | `600000` | How long one answer about a key is reused before asking again. |
-| `NVB_MCP_RECHECK_INTERVAL_MS` | `3600000` | How often the licenses of connected tabs are checked again. A tab whose license stopped qualifying is disconnected. |
-| `NVB_MCP_LICENSE_EXEMPT_ORIGINS` | empty | Comma separated origins that pair without a license, such as a public demo. |
+| `NVB_MCP_DEMO_ORIGINS` | empty | Comma separated origins of a public demo. Their tabs get the smaller demo limits below. |
 | `NVB_MCP_DOCS_URL` | `https://ngxviewbuilder.io/llms-authoring.txt` | The AI reference `nvb_read_docs` serves. |
 | `NVB_MCP_REQUIRE_DOCS` | `on` | `off` lets `nvb_execute` work before the docs were read, for a server with no internet access. |
-| `NVB_MCP_SEAT_IDLE_MS` | `1800000` | When a license has every seat taken, a seat nobody used for this long goes to the browser that is waiting. |
-| `NVB_MCP_DEMO_MAX_TABS` | `30` | Tabs from exempt origins that may be connected at once, all of them together. |
-| `NVB_MCP_DEMO_MAX_CALLS_PER_SESSION` | `150` | Calls per window for a tab from an exempt origin. |
-| `NVB_MCP_DEMO_KEY_TTL_MS` | `7200000` | How long a pairing key from an exempt origin is valid. |
-| `NVB_MCP_DEMO_MAX_TABS_PER_IP` | `5` | Tabs from exempt origins one address may hold, so one network cannot take the whole demo pool. |
+| `NVB_MCP_DEMO_MAX_TABS` | `30` | Tabs from demo origins that may be connected at once, all of them together. |
+| `NVB_MCP_DEMO_MAX_CALLS_PER_SESSION` | `150` | Calls per window for a tab from a demo origin. |
+| `NVB_MCP_DEMO_KEY_TTL_MS` | `7200000` | How long a pairing key from a demo origin is valid. |
+| `NVB_MCP_DEMO_MAX_TABS_PER_IP` | `5` | Tabs from demo origins one address may hold, so one network cannot take the whole demo pool. |
 | `NVB_MCP_MAX_CONNECTIONS` | `5000` | Open MCP sessions in total. When it is reached, a new session pushes out the unpaired one idle the longest, never a working pairing. |
 | `NVB_MCP_UNPAIRED_IDLE_TIMEOUT_MS` | `900000` | An MCP session that never paired is closed after this long without a request. |
 | `NVB_MCP_MAX_SOCKETS` | `10000` | Builder tabs connected in total. |
@@ -252,17 +244,11 @@ It listens on port 3200 by default, with the MCP endpoint at `/mcp` and the buil
 | `NVB_MCP_NEW_SESSIONS_PER_IP_PER_MINUTE` | `0` (off) | New MCP sessions per address per minute. Same caveat. |
 | `NVB_MCP_MAX_FAILED_PAIRS_PER_IP` | `0` (off) | Wrong pairing keys per address per 15 minutes. Same caveat. |
 
-The license and seat settings only matter when `NVB_LICENSE_CHECK_URL` is set. Seats are counted per license and per browser, never per address, so twenty people behind one office address with their own licenses each get their own seat.
-
-### Seats
-
-A license lets as many browsers use AI access at the same time as it has seats. Several tabs in one browser count once, because the builder tells the server which browser it runs in. When every seat is taken, the next browser is turned away with a short message in the AI access group and tries again every minute, so it gets in as soon as a colleague disconnects. A seat also frees up when a laptop goes to sleep or loses its network, within about a minute. If everyone is connected but someone has not used the AI for half an hour, their seat goes to the person waiting; pressing **Connect** brings them back with their pairing intact. Nobody is disconnected for being idle while a seat is still free.
-
 Pairings live in memory. Restarting the server means pairing again, which the builder handles by itself and the AI client handles by asking for the key.
 
 ## Try it on the public demo
 
-AI access works on [demo.ngxviewbuilder.io/builder](https://demo.ngxviewbuilder.io/builder) without a license of your own. Press **Connect** under Settings → AI access (MCP), add `https://mcp.ngxviewbuilder.io/mcp` to your AI client, ask it to build something in the builder, and give it the session key when it asks.
+AI access works on [demo.ngxviewbuilder.io/builder](https://demo.ngxviewbuilder.io/builder) without installing anything. Press **Connect** under Settings → AI access (MCP), add `https://mcp.ngxviewbuilder.io/mcp` to your AI client, ask it to build something in the builder, and give it the session key when it asks.
 
 The demo shares its AI access between everyone trying it, so it is kept small: up to 30 people at a time, 150 calls per hour each, and a key that lasts two hours. If it is busy, the builder says so and tries again every minute.
 
@@ -535,7 +521,7 @@ Installed plugins can offer AI clients their own reads and commands. `listPlugin
 | `documentation` ([Documentation](./plugin-docs)) | the field documentation, as data, Markdown or HTML | `setDescription`, `setRows`, `setSummary`, `setTitle` |
 | `openApi` ([OpenAPI](./plugin-openapi)) | the application's REST endpoints, or one endpoint in full with a ready `dataSource` to add through `execute()` | none |
 
-A licensed plugin answers with the reason when the builder has no valid key, so the model can tell the person what to do. Your own plugin can join in through `NgxViewBuilderAiPluginRegistryService` ([Building a plugin](./plugin-development#letting-ai-clients-use-your-plugin)).
+Your own plugin can join in through `NgxViewBuilderAiPluginRegistryService` ([Building a plugin](./plugin-development#letting-ai-clients-use-your-plugin)).
 
 ## Two languages in one view
 

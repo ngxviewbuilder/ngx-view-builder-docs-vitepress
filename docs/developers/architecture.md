@@ -11,7 +11,7 @@ The library is published as two npm packages that split it along the line betwee
 designing a view and running one.
 
 ```
-@ngxviewbuilder/runtime             free, no license key
+@ngxviewbuilder/runtime             MIT
 ├─ ngx-view-builder-runtime/        runtime shell (rendering + runtime services)
 ├─ ngx-view-builder/                unified host component
 ├─ ngx-view-builder-renderer/       low-level renderer
@@ -20,10 +20,10 @@ designing a view and running one.
    ├─ runtime/    rendering helpers, lazy element loading
    └─ shared/     models, the 55 elements, services, providers, expressions
 
-@ngxviewbuilder/designer            commercial license
+@ngxviewbuilder/designer            MIT
 ├─ ngx-view-builder-designer/       designer shell (tabs, sidebars, history)
 └─ builder/                         drag & drop, property editing, registries,
-                                    datasets, license service
+                                    datasets
 ```
 
 Roughly 72% of the code sits in the runtime, including every element and the whole
@@ -45,15 +45,8 @@ applications that only render views, which is most of them:
 
 - **Code they never run.** The editor was installed and resolved even when no user
   could ever open it.
-- **A license they do not need.** The runtime is free forever and needs no key, but a
-  single package meant a single `LICENSE.md`, and it read as commercial software.
-  Procurement reviews the package, not your intentions.
 - **Dependencies they never resolve.** The code editor brings CodeMirror and Prettier,
   roughly 15 MB of packages. They belong to the designer and are installed only with it.
-
-Splitting them also moved `license.service.ts` where it belongs. It used to live in
-`core/shared`, which is the half that is free forever, so the free runtime carried the
-code that enforced payment for the other half. It now lives in the designer.
 
 The two packages are versioned in lockstep and the designer's peer dependency pins the
 exact runtime version, so they cannot drift apart.
@@ -113,8 +106,8 @@ Logic strings (`visibleIf`, `expression`, …) are evaluated with [JEXL](https:/
 
 Designer-side code (property sidebars, drag & drop, datasets) is never needed to
 *render* a view. If your end-user app only displays views, it installs
-`@ngxviewbuilder/runtime` alone and pays no editor cost at all: not in the bundle, not
-in the dependency tree, and not in licensing. Lazy element rendering and preloading are
+`@ngxviewbuilder/runtime` alone and pays no editor cost at all: not in the bundle and
+not in the dependency tree. Lazy element rendering and preloading are
 tunable on top of that.
 
 The boundary is worth keeping in mind when you split your own application, too. A

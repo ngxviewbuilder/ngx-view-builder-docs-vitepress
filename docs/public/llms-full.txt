@@ -151,8 +151,6 @@ Installed plugins add their own reads and commands, outside `execute()`. Call `l
 - `logicMap`: `readPlugin('logicMap', { element })` (MCP `nvb_read_plugin`) returns a field's rules in plain words with everything it depends on and changes; without a query, the whole view. Read it before explaining or changing how a form behaves. `executePlugin('logicMap', 'show', { element })` (MCP `nvb_plugin_execute`) opens the map on that field for the person.
 - `documentation`: what each field is for, kept outside the view JSON. Write it with `executePlugin('documentation', 'setDescription', { element, text })`, never into element properties such as `labelTooltip` or `hint`. `setRows`, `setSummary` and `setTitle` finish the page.
 
-A plugin that needs a license answers with the reason when the builder has no valid key; tell the person, do not work around it.
-
 ## Reuse before you invent
 
 Two habits save most of the rework.
@@ -7370,13 +7368,13 @@ Source: https://ngxviewbuilder.io/developers/
 
 # Introduction for developers
 
-NGX View Builder is an Angular library with two halves, and each half is its own npm
-package:
+NGX View Builder is an open source Angular library under the [MIT license](https://ngxviewbuilder.io/developers/licensing).
+It has two halves, and each half is its own npm package:
 
 - **`@ngxviewbuilder/runtime`**: the engine that renders a saved view definition
-  (JSON) to end users. Free forever, no license key.
+  (JSON) to end users.
 - **`@ngxviewbuilder/designer`**: the visual editor your creators use to design those
-  views. Commercially licensed, and it depends on the runtime.
+  views. It depends on the runtime.
 
 Install one or both depending on what your app does. Most applications render views and
 never open the editor, so they only need the runtime. See
@@ -7416,7 +7414,7 @@ Your app (via outputs and NgxViewBuilderApiService)
 ```
 
 The JSON in the middle is the whole contract between the two packages, which is why an
-app on either side of it can be deployed and licensed independently of the other.
+app on either side of it can be deployed independently of the other.
 
 ## What you can extend
 
@@ -7540,13 +7538,12 @@ The server also offers prompts, which clients that support them show as slash co
 
 ## Connecting the builder
 
-The bridge connects only while `<ngx-view-builder-designer>` is mounted, and only for a license key that is genuine and not expired: AI access comes with an active designer license. A runtime only host never opens one, no matter who calls what. Leaving the builder closes it again.
+The bridge connects only while `<ngx-view-builder-designer>` is mounted. A runtime only host never opens one, no matter who calls what. Leaving the builder closes it again.
 
-There are two ways to open it. With nothing but the license key configured, the person presses **Connect** under Settings → AI access (MCP) and the builder dials our hosted server, `wss://mcp.ngxviewbuilder.io/bridge`. The hosted server asks the license console about the key before it pairs anything, and again every hour. A host that runs its own server gives the builder its address instead, and the builder connects on its own:
+There are two ways to open it. With nothing configured, the person presses **Connect** under Settings → AI access (MCP) and the builder dials our hosted server, `wss://mcp.ngxviewbuilder.io/bridge`, free for everyone. A host that runs its own server gives the builder its address instead, and the builder connects on its own:
 
 ```ts
 provideNgxViewBuilderDesigner({
-  licenseKey: 'NVB-...',
   mcp: {
     url: 'wss://mcp.example.com/bridge',
     client: { app: 'Back office', page: 'Order form' },
@@ -7562,7 +7559,7 @@ The same `mcp` object also works in a builder's `runtimeSettings`, which wins fo
 | `client` | App and page labels. The AI client sees them after pairing, which helps a person with several builder tabs open tell which one is being driven. |
 | `sessionKey` | A key your own backend issued. See [Keys from your backend](https://ngxviewbuilder.io/developers/ai-command-api#keys-from-your-backend). |
 
-`NgxViewBuilderMcpBridgeService` (from `@ngxviewbuilder/designer`) exposes the connection as signals, in case you want your own indicator somewhere in the host app: `status`, `sessionKey`, `clientUrl`, `pairedClients`, `isPaired`, `aiBusy`, `licenseProblem` and `lastError`. The builder's own header already shows an **AI connected** badge while a client is paired. `regenerateKey()` does what the **New key** button does.
+`NgxViewBuilderMcpBridgeService` (from `@ngxviewbuilder/designer`) exposes the connection as signals, in case you want your own indicator somewhere in the host app: `status`, `sessionKey`, `clientUrl`, `pairedClients`, `isPaired`, `aiBusy`, `accessProblem` and `lastError`. The builder's own header already shows an **AI connected** badge while a client is paired. `regenerateKey()` does what the **New key** button does.
 
 ## Pairing
 
@@ -7696,11 +7693,9 @@ What it does hold, in memory only, is what it needs to route calls and enforce l
 - the open builder tabs and their pairing keys, and which AI connection is paired with which tab;
 - for ChatGPT and Codex, the anonymous conversation and user ids OpenAI sends with each call, so a pairing outlives the single call it was made on;
 - how many calls each tab made in the current hour;
-- how many browsers use each license right now (by license number), for the seat limit;
-- the license service's answer about a key, for ten minutes, so it is not asked on every connection;
 - Ask AI requests until they are answered, cancelled or five minutes old.
 
-A restart clears all of it. The server's log records only connection events: a tab opened or closed, a license refused or full, with the license number and a shortened key such as `NVB-…TWN5`. Structures, data, commands, screenshots, Ask AI requests and answers never appear in it.
+A restart clears all of it. The server's log records only connection events: a tab opened or closed, or turned away by a limit, with a shortened key such as `NVB-…TWN5`. Structures, data, commands, screenshots, Ask AI requests and answers never appear in it.
 
 Your conversation with the AI stays between you and your AI provider. The server only sees the tool calls the AI makes, while they are in transit. If even that should not leave your network, run the server yourself, as described below, and point the builder at it.
 
@@ -7723,18 +7718,13 @@ It listens on port 3200 by default, with the MCP endpoint at `/mcp` and the buil
 | `NVB_MCP_CHARACTER_LIMIT` | `60000` | Longest tool answer before it is cut, with a note telling the model to ask for a narrower slice. |
 | `NVB_MCP_CLIENT_IDLE_TIMEOUT_MS` | `43200000` | An MCP session nobody used for this long is closed, pairing included. |
 | `NVB_MCP_KEY_TTL_MS` | `86400000` | How long a pairing key is valid. |
-| `NVB_LICENSE_CHECK_URL` | empty | Where to ask whether a license key is active. Empty turns the license check off, so a self hosted server pairs any builder. |
-| `NVB_LICENSE_CHECK_TOKEN` | empty | Shared secret sent with that request as `x-internal-token`. |
-| `NVB_LICENSE_CACHE_TTL_MS` | `600000` | How long one answer about a key is reused before asking again. |
-| `NVB_MCP_RECHECK_INTERVAL_MS` | `3600000` | How often the licenses of connected tabs are checked again. A tab whose license stopped qualifying is disconnected. |
-| `NVB_MCP_LICENSE_EXEMPT_ORIGINS` | empty | Comma separated origins that pair without a license, such as a public demo. |
+| `NVB_MCP_DEMO_ORIGINS` | empty | Comma separated origins of a public demo. Their tabs get the smaller demo limits below. |
 | `NVB_MCP_DOCS_URL` | `https://ngxviewbuilder.io/llms-authoring.txt` | The AI reference `nvb_read_docs` serves. |
 | `NVB_MCP_REQUIRE_DOCS` | `on` | `off` lets `nvb_execute` work before the docs were read, for a server with no internet access. |
-| `NVB_MCP_SEAT_IDLE_MS` | `1800000` | When a license has every seat taken, a seat nobody used for this long goes to the browser that is waiting. |
-| `NVB_MCP_DEMO_MAX_TABS` | `30` | Tabs from exempt origins that may be connected at once, all of them together. |
-| `NVB_MCP_DEMO_MAX_CALLS_PER_SESSION` | `150` | Calls per window for a tab from an exempt origin. |
-| `NVB_MCP_DEMO_KEY_TTL_MS` | `7200000` | How long a pairing key from an exempt origin is valid. |
-| `NVB_MCP_DEMO_MAX_TABS_PER_IP` | `5` | Tabs from exempt origins one address may hold, so one network cannot take the whole demo pool. |
+| `NVB_MCP_DEMO_MAX_TABS` | `30` | Tabs from demo origins that may be connected at once, all of them together. |
+| `NVB_MCP_DEMO_MAX_CALLS_PER_SESSION` | `150` | Calls per window for a tab from a demo origin. |
+| `NVB_MCP_DEMO_KEY_TTL_MS` | `7200000` | How long a pairing key from a demo origin is valid. |
+| `NVB_MCP_DEMO_MAX_TABS_PER_IP` | `5` | Tabs from demo origins one address may hold, so one network cannot take the whole demo pool. |
 | `NVB_MCP_MAX_CONNECTIONS` | `5000` | Open MCP sessions in total. When it is reached, a new session pushes out the unpaired one idle the longest, never a working pairing. |
 | `NVB_MCP_UNPAIRED_IDLE_TIMEOUT_MS` | `900000` | An MCP session that never paired is closed after this long without a request. |
 | `NVB_MCP_MAX_SOCKETS` | `10000` | Builder tabs connected in total. |
@@ -7746,17 +7736,11 @@ It listens on port 3200 by default, with the MCP endpoint at `/mcp` and the buil
 | `NVB_MCP_NEW_SESSIONS_PER_IP_PER_MINUTE` | `0` (off) | New MCP sessions per address per minute. Same caveat. |
 | `NVB_MCP_MAX_FAILED_PAIRS_PER_IP` | `0` (off) | Wrong pairing keys per address per 15 minutes. Same caveat. |
 
-The license and seat settings only matter when `NVB_LICENSE_CHECK_URL` is set. Seats are counted per license and per browser, never per address, so twenty people behind one office address with their own licenses each get their own seat.
-
-### Seats
-
-A license lets as many browsers use AI access at the same time as it has seats. Several tabs in one browser count once, because the builder tells the server which browser it runs in. When every seat is taken, the next browser is turned away with a short message in the AI access group and tries again every minute, so it gets in as soon as a colleague disconnects. A seat also frees up when a laptop goes to sleep or loses its network, within about a minute. If everyone is connected but someone has not used the AI for half an hour, their seat goes to the person waiting; pressing **Connect** brings them back with their pairing intact. Nobody is disconnected for being idle while a seat is still free.
-
 Pairings live in memory. Restarting the server means pairing again, which the builder handles by itself and the AI client handles by asking for the key.
 
 ## Try it on the public demo
 
-AI access works on [demo.ngxviewbuilder.io/builder](https://demo.ngxviewbuilder.io/builder) without a license of your own. Press **Connect** under Settings → AI access (MCP), add `https://mcp.ngxviewbuilder.io/mcp` to your AI client, ask it to build something in the builder, and give it the session key when it asks.
+AI access works on [demo.ngxviewbuilder.io/builder](https://demo.ngxviewbuilder.io/builder) without installing anything. Press **Connect** under Settings → AI access (MCP), add `https://mcp.ngxviewbuilder.io/mcp` to your AI client, ask it to build something in the builder, and give it the session key when it asks.
 
 The demo shares its AI access between everyone trying it, so it is kept small: up to 30 people at a time, 150 calls per hour each, and a key that lasts two hours. If it is busy, the builder says so and tries again every minute.
 
@@ -8029,7 +8013,7 @@ Installed plugins can offer AI clients their own reads and commands. `listPlugin
 | `documentation` ([Documentation](https://ngxviewbuilder.io/developers/plugin-docs)) | the field documentation, as data, Markdown or HTML | `setDescription`, `setRows`, `setSummary`, `setTitle` |
 | `openApi` ([OpenAPI](https://ngxviewbuilder.io/developers/plugin-openapi)) | the application's REST endpoints, or one endpoint in full with a ready `dataSource` to add through `execute()` | none |
 
-A licensed plugin answers with the reason when the builder has no valid key, so the model can tell the person what to do. Your own plugin can join in through `NgxViewBuilderAiPluginRegistryService` ([Building a plugin](https://ngxviewbuilder.io/developers/plugin-development#letting-ai-clients-use-your-plugin)).
+Your own plugin can join in through `NgxViewBuilderAiPluginRegistryService` ([Building a plugin](https://ngxviewbuilder.io/developers/plugin-development#letting-ai-clients-use-your-plugin)).
 
 ## Two languages in one view
 
@@ -10550,7 +10534,7 @@ The library is published as two npm packages that split it along the line betwee
 designing a view and running one.
 
 ```
-@ngxviewbuilder/runtime             free, no license key
+@ngxviewbuilder/runtime             MIT
 ├─ ngx-view-builder-runtime/        runtime shell (rendering + runtime services)
 ├─ ngx-view-builder/                unified host component
 ├─ ngx-view-builder-renderer/       low-level renderer
@@ -10559,10 +10543,10 @@ designing a view and running one.
    ├─ runtime/    rendering helpers, lazy element loading
    └─ shared/     models, the 55 elements, services, providers, expressions
 
-@ngxviewbuilder/designer            commercial license
+@ngxviewbuilder/designer            MIT
 ├─ ngx-view-builder-designer/       designer shell (tabs, sidebars, history)
 └─ builder/                         drag & drop, property editing, registries,
-                                    datasets, license service
+                                    datasets
 ```
 
 Roughly 72% of the code sits in the runtime, including every element and the whole
@@ -10584,15 +10568,8 @@ applications that only render views, which is most of them:
 
 - **Code they never run.** The editor was installed and resolved even when no user
   could ever open it.
-- **A license they do not need.** The runtime is free forever and needs no key, but a
-  single package meant a single `LICENSE.md`, and it read as commercial software.
-  Procurement reviews the package, not your intentions.
 - **Dependencies they never resolve.** The code editor brings CodeMirror and Prettier,
   roughly 15 MB of packages. They belong to the designer and are installed only with it.
-
-Splitting them also moved `license.service.ts` where it belongs. It used to live in
-`core/shared`, which is the half that is free forever, so the free runtime carried the
-code that enforced payment for the other half. It now lives in the designer.
 
 The two packages are versioned in lockstep and the designer's peer dependency pins the
 exact runtime version, so they cannot drift apart.
@@ -10652,8 +10629,8 @@ Logic strings (`visibleIf`, `expression`, …) are evaluated with [JEXL](https:/
 
 Designer-side code (property sidebars, drag & drop, datasets) is never needed to
 *render* a view. If your end-user app only displays views, it installs
-`@ngxviewbuilder/runtime` alone and pays no editor cost at all: not in the bundle, not
-in the dependency tree, and not in licensing. Lazy element rendering and preloading are
+`@ngxviewbuilder/runtime` alone and pays no editor cost at all: not in the bundle and
+not in the dependency tree. Lazy element rendering and preloading are
 tunable on top of that.
 
 The boundary is worth keeping in mind when you split your own application, too. A
@@ -10757,7 +10734,7 @@ readonly builderSettings: INgxViewBuilderBuilderSettings = {
 };
 ```
 
-The license key usually goes in `provideNgxViewBuilderDesigner({ licenseKey })`, once for the app, and `mcp` can go there too. Both still work in `runtimeSettings`, which wins for that one builder. See [Licensing](https://ngxviewbuilder.io/developers/licensing#supplying-the-key).
+`mcp` can also go in `provideNgxViewBuilderDesigner({ mcp })`, once for the app. In `runtimeSettings` it wins for that one builder.
 
 `mcp` is optional. With it, the builder connects to an MCP server while it is on screen and shows a session key under Settings → AI access (MCP), which a person gives to their AI client to let it edit the view. See [AI command API](https://ngxviewbuilder.io/developers/ai-command-api#connecting-the-builder).
 
@@ -12219,8 +12196,8 @@ what your application does.
 
 | Package | You need it when | License |
 | --- | --- | --- |
-| `@ngxviewbuilder/runtime` | Your app renders saved views | Free forever, no key |
-| `@ngxviewbuilder/designer` | Your app also hosts the visual editor | Commercial |
+| `@ngxviewbuilder/runtime` | Your app renders saved views | MIT |
+| `@ngxviewbuilder/designer` | Your app also hosts the visual editor | MIT |
 
 The runtime stands on its own. The designer does not: it declares the runtime as a
 peer dependency pinned to the exact same version, because both halves are built from
@@ -12250,9 +12227,8 @@ npm install @ngxviewbuilder/plugin-templates
 
 Up to and including 0.4.1 both halves lived in one `ngx-view-builder` package. An application that
 only rendered views still installed the whole visual editor, roughly 28% of the code
-it would never execute, under a commercial license it did not need. Splitting the
-package means a runtime-only application now installs neither the editor code nor the
-license terms that come with it.
+it would never execute. Splitting the package means a runtime-only application now
+installs none of the editor code.
 
 ## Minimal app config
 
@@ -12379,133 +12355,43 @@ guarantee and change without a major version. Build against the documented surfa
 
 ---
 
-## Licensing
+## License
 
 Source: https://ngxviewbuilder.io/developers/licensing
 
-# Licensing
+# License
 
-> Licenses are on sale at [console.ngxviewbuilder.io/purchase](https://console.ngxviewbuilder.io/purchase). The builder asks for a key from 1.0.0; every builder version released before it stays free. Before you buy, read the [Terms of Sale](https://ngxviewbuilder.io/terms) and the [Refund Policy](https://ngxviewbuilder.io/refund).
+**NGX View Builder is open source under the [MIT license](https://github.com/ngxviewbuilder/ngx-view-builder/blob/main/LICENSE).** The runtime, the builder, every plugin and the MCP server are free for any use, commercial and client work included. There is no license key, no watermark and nothing to buy.
 
-**The runtime is free forever and never requires a license key, at 1.0.0 or any version after.** The same goes for the Templates plugin. Everything else on this page describes the commercial license for the builder and its other plugins.
+The source is on GitHub at [ngxviewbuilder/ngx-view-builder](https://github.com/ngxviewbuilder/ngx-view-builder). Bugs and ideas go to its [issues](https://github.com/ngxviewbuilder/ngx-view-builder/issues).
 
-Since 0.5.0 that split is enforced by packaging rather than by promise. `@ngxviewbuilder/runtime`
-and `@ngxviewbuilder/designer` are separate npm packages with separate license files:
-
-| Package | `LICENSE.md` |
+| Package | License |
 | --- | --- |
-| `@ngxviewbuilder/runtime` | Proprietary but free, perpetual, no key. Commercial and client work allowed. You may not resell it on its own, build a competing product from it, or build a visual editor on top of it. |
-| `@ngxviewbuilder/designer` | The commercial agreement described on this page. |
-| `@ngxviewbuilder/plugin-templates` | Proprietary but free, perpetual, no key, like the runtime. It plugs into the designer, which keeps its own license. |
-| `@ngxviewbuilder/plugin-logic-map`, `@ngxviewbuilder/plugin-docs`, `@ngxviewbuilder/plugin-openapi`, `@ngxviewbuilder/plugin-shared` | Commercial, under the designer's agreement, on the same license key. |
+| `@ngxviewbuilder/runtime` | MIT |
+| `@ngxviewbuilder/designer` | MIT |
+| `@ngxviewbuilder/plugin-templates`, `@ngxviewbuilder/plugin-logic-map`, `@ngxviewbuilder/plugin-docs`, `@ngxviewbuilder/plugin-openapi`, `@ngxviewbuilder/plugin-shared` | MIT |
+| `ngx-view-builder-mcp` (the MCP server) | MIT |
 
-An application that only renders views therefore installs no commercially licensed code
-at all, which is the answer to the question procurement usually asks first. Writing the
-view JSON by hand, or generating it with an AI agent, is explicitly allowed by the
-runtime license: what you cannot do is ship your own editor UI on top of it.
+Every package ships the license text as `LICENSE.md`.
 
-## Is this open source?
+## What MIT lets you do
 
-**No.** None of the packages is open source (not MIT, Apache, GPL, or any OSI-approved license). The runtime and the Templates plugin are free to use but proprietary; the designer and the other plugins are commercial. Installing them from npm gives you the right to use them under the terms in each package's `LICENSE.md`. It does not grant a license to fork, redistribute, or build a competing product from them.
+Use the packages in any application, open or closed, for yourself or for clients. Change the code, fork it, ship it inside your own product. The one condition is to keep the copyright notice and the license text with copies of the code. The software comes as it is, without warranty.
 
-If you've used commercial component libraries before, the model will feel familiar: install from the public npm registry, evaluate for free with a watermark, unlock full use with a paid key.
+## Coming from 1.x
 
-**Attempting to remove, disable, or circumvent the license check (the watermark, the signature validation, or the server check) is a breach of the license agreement**, regardless of how it's done (patching the package, monkey-patching at runtime, stripping the check at build time, etc.). See [Restrictions](https://ngxviewbuilder.io/developers/licensing#license-terms) below.
+Before 2.0.0 the builder and some plugins asked for a license key. From 2.0.0 on nothing does:
 
-## Supplying the key
+- remove `licenseKey` from `provideNgxViewBuilderDesigner()` and from `runtimeSettings`; nothing replaces it;
+- `LicenseService` and `NvbProFeatureGate` are no longer exported;
+- the Logic map, Documentation and API tabs and AI access over MCP work for everyone;
+- the builder no longer calls a license server. It only reaches the addresses your app configures, and the MCP server when someone presses **Connect**.
 
-The key is read by the designer. There is nowhere to put one in a runtime-only
-application, and nothing there would check it.
-
-Give it once, next to the runtime's providers, and every builder in the app uses it:
-
-```ts
-import { provideNgxViewBuilderRuntime } from '@ngxviewbuilder/runtime';
-import { provideNgxViewBuilderDesigner } from '@ngxviewbuilder/designer';
-
-bootstrapApplication(AppComponent, {
-  providers: [
-    provideNgxViewBuilderRuntime(),
-    provideNgxViewBuilderDesigner({ licenseKey: 'NVB-eyJjdXN0b21lcklkIjo...' }),
-  ],
-});
-```
-
-The licensed plugins (Logic map, Documentation, API) read the same key.
-
-When the key only arrives after start, from your backend say, or one builder needs a different one, pass it to that builder through `runtimeSettings` instead. It wins over the provider:
-
-```ts
-readonly builderSettings: INgxViewBuilderBuilderSettings = {
-  licenseKey: keyFromYourBackend,
-};
-```
-
-```html
-<ngx-view-builder-designer [runtimeSettings]="builderSettings" ... />
-```
-
-`provideNgxViewBuilderDesigner()` arrived in 1.1.1. On older versions use `runtimeSettings`.
-
-## How validation works
-
-1. **Local check**: the key embeds `customerId`, `plan`, and `expiresAt`; version coverage is checked immediately (see below).
-2. **Offline signature check**: keys are ECDSA P-256 signed; the builder verifies the signature against an embedded public key (WebCrypto). Tampered or self-made keys are treated as invalid. No network required.
-3. **Server check**: the builder additionally calls the official license service (fixed, non-configurable URL) with `{ key, domain }`. The result is cached in localStorage for 7 days; network failures fall back silently to the local checks, so air-gapped environments keep working. A revoked key always shows the watermark.
-
-## Version coverage (perpetual fallback)
-
-Every published build embeds its release date. A license covers **all versions released before its `expiresAt`**, permanently:
-
-- While the license is active, every update is covered.
-- After the license expires, the versions you already use **keep working forever, without a watermark**.
-- Versions released *after* the license expired run in degraded mode (watermark) until the license is renewed, so installing the latest package from npm without an active license does not grant access to new features.
-
-## What users see
-
-| State | UI |
-| --- | --- |
-| Valid for this version | Nothing |
-| **No key supplied** | A diagonal “NO LICENSE” watermark across the builder canvas + a banner |
-| Version not covered (released after license expiry) | The canvas watermark + a banner + a reminder modal (at most once per 24 h) |
-| Invalid / tampered / unparseable / revoked | The canvas watermark + an invalid-license banner + modal (at most once per 24 h) |
-
-The reminder modal can be closed with **Continue without updates** (or **Continue without license** when the key does not check out) once a 15 second countdown on the button has run out.
-
-**The runtime never shows any license UI.** Rendering views in production is unaffected; license messaging is builder-facing only. The check itself lives in the designer package, so a runtime-only application does not even ship the code that draws a watermark.
-
-## AI access
-
-Letting an AI assistant work in the builder over MCP comes with the license, there is nothing extra to buy. It is also the one part that needs a key in builder versions before 1.0.0 too. The builder only opens the connection for a key that is genuine and not expired, whether it goes to our hosted server through the **Connect** button or to [a server you run yourself](https://ngxviewbuilder.io/developers/ai-command-api#running-the-mcp-server). Without such a key the AI access (MCP) group in the settings says what is missing. Our hosted server also checks the key with the license service before it pairs anything, and again every hour. It lets as many browsers use AI access at the same time as the license has seats (see [Seats](https://ngxviewbuilder.io/developers/ai-command-api#seats)). The server only relays requests between the AI client and the builder and stores none of your views or data ([what it keeps](https://ngxviewbuilder.io/developers/ai-command-api#what-the-mcp-server-keeps)).
-
-## Licensed plugins
-
-The [Logic map](https://ngxviewbuilder.io/developers/plugin-logic-map), [Documentation](https://ngxviewbuilder.io/developers/plugin-docs) and [OpenAPI](https://ngxviewbuilder.io/developers/plugin-openapi) plugins come with the license as well. Like AI access, they need a key in builder versions before 1.0.0 too: their tab and panel open for a key that is genuine and not expired, and otherwise say what is missing and where the key goes. The check is the one AI access uses in the builder: the key's signature and its expiry date, done in the browser with no network call, so it works in air-gapped environments too. The public demo runs them without a key. The Templates plugin needs no key.
-
-To know in your own code whether the key unlocks them, read `proAccess` on the designer's `LicenseService`. It is a signal that holds `'ready'` once the key checks out, `'checking'` while the check runs, and `'missing'`, `'invalid'` or `'expired'` otherwise:
-
-```ts
-import { LicenseService } from '@ngxviewbuilder/designer';
-
-const license = inject(LicenseService);
-const unlocked = computed(() => license.proAccess() === 'ready');
-```
-
-The licensed plugins wrap their own screens in `<nvb-pro-feature-gate>` from `@ngxviewbuilder/plugin-shared`. It shows what is inside it while the key unlocks them, and otherwise explains what is missing and where the key goes, in the builder's language. `feature` names the feature in that explanation, and `compact` fits it into the Properties panel:
-
-```html
-<nvb-pro-feature-gate feature="Logic map">
-  <my-logic-view />
-</nvb-pro-feature-gate>
-```
-
-## License terms
-
-The designer is **commercial software**, distributed under the NGX View Builder Commercial License Agreement, and the full text ships as `LICENSE.md` inside the published npm package (also shown on the npm package page). The runtime package ships its own, free license text instead. In short: a paid key covers all versions released during your license term perpetually; **client work is included and either side can hold the license**: an agency's key covers the applications it builds for its clients, or the end customer buys the key and it covers contractors developing their application (operating a delivered application never needs a key); evaluation without a key is free but watermarked; redistributing the library on its own or circumventing license enforcement is prohibited. The open-source parts keep their own licenses, listed under [Open-source components](https://ngxviewbuilder.io/developers/licensing#open-source-components).
+See the [changelog](https://github.com/ngxviewbuilder/ngx-view-builder/blob/main/CHANGELOG.md) for the details.
 
 ## Open-source components
 
-NGX View Builder stands on a few open-source libraries, and we are grateful to the people who write them. They come into your project as ordinary npm dependencies of our packages, each one stays under its own license, and its license text sits in its own folder in `node_modules`. Our licenses cover our code only, never theirs.
+NGX View Builder stands on a few open-source libraries, and we are grateful to the people who write them. They come into your project as ordinary npm dependencies of our packages, each one stays under its own license, and its license text sits in its own folder in `node_modules`.
 
 | Component | What it does here | License | Installed with |
 | --- | --- | --- | --- |
@@ -12519,13 +12405,6 @@ NGX View Builder stands on a few open-source libraries, and we are grateful to t
 The self hosted MCP server (`ngx-view-builder-mcp`, see [AI command API](https://ngxviewbuilder.io/developers/ai-command-api)) adds four more, all MIT: the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) for the protocol, [Express](https://expressjs.com) for HTTP, [ws](https://github.com/websockets/ws) for the connection to the builder tab, and [Zod](https://zod.dev) for checking tool arguments.
 
 Angular, the Angular CDK and RxJS are peer dependencies, so they come from your own application, also under MIT.
-
-## Notes
-
-- Keep the key out of client repositories where possible; inject it from environment configuration.
-- The `domain` sent to the validation server is `window.location.hostname`; issue keys per environment if you validate domains.
-
-Licensing questions: **[info@heydelabs.com](mailto:info@heydelabs.com)**.
 
 ---
 
@@ -12729,7 +12608,7 @@ providers: [
 ],
 ```
 
-Like the Logic map, it needs a genuine license key in the builder settings ([Licensed plugins](https://ngxviewbuilder.io/developers/licensing#licensed-plugins)) and brings `@ngxviewbuilder/plugin-shared` along.
+Like the Logic map, it brings `@ngxviewbuilder/plugin-shared` along.
 
 ## Where the documentation is kept
 
@@ -12845,10 +12724,6 @@ providers: [provideNgxViewBuilderLogicMap()],
 
 That is all: the plugin reads the view in the builder and keeps itself current as it changes. It brings `@ngxviewbuilder/plugin-shared` along, which holds the logic analysis it shares with the Documentation plugin.
 
-## License
-
-The tab works with a genuine, unexpired license key in the builder settings, the same rule as [AI access](https://ngxviewbuilder.io/developers/licensing#ai-access). Without one it shows what is missing and how to add the key; nothing else in the designer changes. See [Licensed plugins](https://ngxviewbuilder.io/developers/licensing#licensed-plugins).
-
 ## The analysis on its own
 
 The graph behind the map is a plain function of the view JSON, so you can use it in your own tooling, a CI check for broken references for example:
@@ -12875,8 +12750,6 @@ The plugin registers itself for AI clients as `logicMap` ([AI plugins](https://n
 
 - **read** returns the graph in a compact shape. With `{ "element": "annualRevenue" }` it returns that element with its rules and everything upstream and downstream; with `{ "kind": "visibility" }` only those links.
 - **show** opens the Logic map for the person with one element selected, while the model explains how it works.
-
-Both answer with a clear reason when the license key is missing.
 
 ---
 
@@ -12990,9 +12863,7 @@ A server on the builder's own host is stored as a path (`/api/ws/orders`), which
 
 The API tab can send a request for a `GET` endpoint, with fields for its path and query parameters, and shows the status, the time it took and the answer. It goes through your `HttpClient` as well. Other methods are only described, never sent from the tab, so browsing the API cannot change data on your server.
 
-## License
-
-The tab and the data source row work with a genuine, unexpired license key in the builder settings, the same rule as the other [licensed plugins](https://ngxviewbuilder.io/developers/licensing#licensed-plugins). Without one they show what is missing and where the key goes. Data sources made with the plugin keep working at runtime with or without a key, because the runtime does not need the plugin at all.
+Data sources made with the plugin keep working at runtime without it, because the runtime does not need the plugin at all.
 
 ## Translations
 
@@ -13321,7 +13192,7 @@ providers: [ provideNgxViewBuilderTemplates() ],
 | `@ngxviewbuilder/plugin-docs` | `provideNgxViewBuilderDocs({ storage })` | Field documentation: a **Documentation** section in the Properties panel and a **Documentation** tab with a field reference ready for Confluence, kept apart from the view JSON ([creators](https://ngxviewbuilder.io/creators/documentation), [reference](https://ngxviewbuilder.io/developers/plugin-docs)) |
 | `@ngxviewbuilder/plugin-openapi` | `provideNgxViewBuilderOpenApi({ specs })` | Your OpenAPI description in the builder: an **API** tab that lists every endpoint like Swagger UI, and an endpoint search in the data source editor that fills in the URL, method and request body ([creators](https://ngxviewbuilder.io/creators/api), [reference](https://ngxviewbuilder.io/developers/plugin-openapi)) |
 
-The Logic map, Documentation and OpenAPI plugins need a license key in the builder settings ([Licensed plugins](https://ngxviewbuilder.io/developers/licensing#licensed-plugins)); the Templates plugin does not. They install `@ngxviewbuilder/plugin-shared` with them, a small package with the logic analysis, the license notice and the plugin icons they share. You never add it yourself.
+Every plugin is open source under MIT, like the rest of NGX View Builder, and needs no key. The Logic map, Documentation and OpenAPI plugins install `@ngxviewbuilder/plugin-shared` with them, a small package with the logic analysis and the plugin icons they share. You never add it yourself.
 
 Every plugin text follows the builder's language; see [Translating the plugins](https://ngxviewbuilder.io/developers/ui-translations#translating-the-plugins).
 
@@ -13389,7 +13260,7 @@ export class ClientFormComponent {
 | `pageJson` | `IStructure \| string` | The view definition |
 | `dataJson` | `Record<string, unknown> \| string` | Initial form data (edit scenarios) |
 | `language` / `theme` | `string` / `'light'\|'dark'` | Localisation & scheme |
-| `runtimeSettings` | `INgxViewBuilderBuilderSettings` | Variables, data sources, license… |
+| `runtimeSettings` | `INgxViewBuilderBuilderSettings` | Variables, data sources, AI access… |
 | `contentTranslations` / `uiDictionaries` | dictionaries | Translations |
 | `cssVariables` | `Record<string,string>` | Token overrides |
 | `externalConfig` / `externalConfigUrl` | object / URL | Host config |
@@ -14869,7 +14740,7 @@ The official plugins use the same dictionaries, so a host translates them like t
 | `NGX_VIEW_BUILDER_LOGIC_MAP_UI_EN` | `@ngxviewbuilder/plugin-logic-map` | the Logic map tab |
 | `NGX_VIEW_BUILDER_DOCS_UI_EN` | `@ngxviewbuilder/plugin-docs` | the Documentation tab and panel, the copied and downloaded table |
 | `NGX_VIEW_BUILDER_OPENAPI_UI_EN` | `@ngxviewbuilder/plugin-openapi` | the API tab and the API row of the data source editor |
-| `NGX_VIEW_BUILDER_SHARED_UI_EN` | `@ngxviewbuilder/plugin-shared` | the sentences about rules both plugins write, and the license notice |
+| `NGX_VIEW_BUILDER_SHARED_UI_EN` | `@ngxviewbuilder/plugin-shared` | the sentences about rules both plugins write |
 
 ```ts
 provideNgxViewBuilderUiTranslations({
@@ -15003,7 +14874,7 @@ Source: https://ngxviewbuilder.io/creators/
 
 # Introduction for creators
 
-NGX View Builder is a visual builder. You drag elements onto a canvas, configure them in the properties sidebar, and the result is a complete view (a form, a data screen, or a multi-step flow) that the application renders to end users.
+NGX View Builder is an open source (MIT) visual builder. You drag elements onto a canvas, configure them in the properties sidebar, and the result is a complete view (a form, a data screen, or a multi-step flow) that the application renders to end users.
 
 You never write Angular code. Everything you configure is stored as a view definition (JSON) that developers plug into the application.
 
@@ -15052,7 +14923,7 @@ Source: https://ngxviewbuilder.io/creators/api
 
 When your developers describe their REST API with OpenAPI, the builder can read that description for you. You see every endpoint the application offers, what it expects and what it answers, and you connect a form to one of them without asking anybody for a URL.
 
-It comes with the OpenAPI plugin and needs a license key in the builder settings (see [Licensing](https://ngxviewbuilder.io/developers/licensing#licensed-plugins)). Without one, the tab says what is missing.
+It comes with the OpenAPI plugin.
 
 ## The API tab
 
@@ -15573,8 +15444,6 @@ Source: https://ngxviewbuilder.io/creators/documentation
 # Field documentation
 
 Analysts usually keep a separate document that explains each field of a form: what it means, who fills it in, where the value goes. The Documentation plugin lets you write that next to the field itself and turns it into a field reference table you can paste into Confluence.
-
-It needs a license key in the builder settings (see [Licensing](https://ngxviewbuilder.io/developers/licensing#licensed-plugins)).
 
 ## Where the text is kept
 
@@ -17661,9 +17530,9 @@ Dialog mode is useful when a developer embeds the view as a popup (e.g. "New cli
 
 ## AI access (MCP)
 
-This group lets an AI client such as Claude work in the builder with you: add fields, set up logic, fix a layout, while you watch the canvas change. There is no chat inside the builder; you talk to the AI in your own AI app, and it drives the builder over MCP. AI access is included with an active designer license, at no extra cost.
+This group lets an AI client such as Claude work in the builder with you: add fields, set up logic, fix a layout, while you watch the canvas change. There is no chat inside the builder; you talk to the AI in your own AI app, and it drives the builder over MCP. AI access is free, like the rest of NGX View Builder.
 
-If nothing is connected yet, the group has one button, **Connect**. It links this tab to our hosted MCP server. The button only shows when the builder has a genuine license key that has not expired; otherwise the group tells you what is missing (no key, a key that is not valid, or a license that ran out). Your developers can also point the builder at an MCP server of their own (see [MCP bridge](https://ngxviewbuilder.io/developers/ai-command-api#connecting-the-builder)), in which case it connects without the button.
+If nothing is connected yet, the group has one button, **Connect**. It links this tab to our hosted MCP server. Your developers can also point the builder at an MCP server of their own (see [MCP bridge](https://ngxviewbuilder.io/developers/ai-command-api#connecting-the-builder)), in which case it connects without the button.
 
 Once connected, the group shows:
 
@@ -17671,7 +17540,7 @@ Once connected, the group shows:
 | --- | --- |
 | **Status** | Whether the builder reached the MCP server, and which AI clients are connected right now. |
 | **Server URL** | The address you add to your AI client once. |
-| **Session key** | A key like `NVB-K990-RPNH-N2T7` that belongs to this browser tab. **Copy** puts it on the clipboard. It only appears once the server has accepted your license. |
+| **Session key** | A key like `NVB-K990-RPNH-N2T7` that belongs to this browser tab. **Copy** puts it on the clipboard. It only appears once the server has accepted the connection. |
 | **New key** | Disconnects every AI client and gives the tab a fresh key. |
 | **Disconnect** | Closes the connection. Press **Connect** to open it again. |
 
@@ -17691,8 +17560,6 @@ Typing mistakes in the key are forgiven: lower case, spaces or missing dashes al
 - **Claude cannot save.** It edits the view in your tab. Nothing is stored until you press Save yourself, and every batch of its changes is a single undo step, so Ctrl+Z takes back a whole change at once.
 - **Reloading the page keeps the connection.** The key stays the same for as long as the tab is open, so you do not have to pair again after a refresh.
 - **A key lasts 24 hours.** After that the tab gets a new one on its own and Claude asks for it again.
-- **Seats are shared by your team.** A license lets as many browsers use AI access at once as it has seats, and all your tabs in one browser count once. If every seat is taken, this group tells you so and connects by itself as soon as a colleague disconnects.
-- **The license is checked while you work.** If it is revoked or runs out, the connection closes and this group says why.
 - **A new tab gets a new key.** If you open the builder in another tab and want Claude to work there, give it that tab's key.
 - **To cut access, press New key.** Every connected client loses access immediately. Closing the tab does the same.
 - Treat the key like a password for as long as the tab is open: whoever has it can edit that view.
@@ -18064,7 +17931,7 @@ Source: https://ngxviewbuilder.io/creators/logic-map
 
 A large form hides its logic in dozens of property panels: this field shows when that one is filled in, that total is calculated from three others, a button calls a data source and puts the answer somewhere else. The **Logic map** tab puts all of it on one canvas, so you can see how the form works without opening every element.
 
-It comes with the Logic map plugin and needs a license key in the builder settings (see [Licensing](https://ngxviewbuilder.io/developers/licensing#licensed-plugins)). Without one, the tab says what is missing.
+It comes with the Logic map plugin.
 
 ## Reading the map
 
@@ -18857,19 +18724,15 @@ Source: https://ngxviewbuilder.io/privacy
 
 # Privacy Policy
 
-*Last updated: 13 December 2026*
+*Last updated: 16 December 2026*
 
-This policy covers **ngxviewbuilder.io**, **demo.ngxviewbuilder.io** and **console.ngxviewbuilder.io** (together, "the Site"), operated by Heyde Labs, MB, company code 308168362, Europos pr. 34-47, LT-46370 Kaunas, Lithuania, the company behind NGX View Builder ("we", "us"). For questions, contact **[info@heydelabs.com](mailto:info@heydelabs.com)**.
+This policy covers **ngxviewbuilder.io** and **demo.ngxviewbuilder.io** (together, "the Site"), operated by Heyde Labs, MB, company code 308168362, Europos pr. 34-47, LT-46370 Kaunas, Lithuania, the company behind NGX View Builder ("we", "us"). For questions, contact **[info@heydelabs.com](mailto:info@heydelabs.com)**.
 
 ## What we collect
 
 **Product page and documentation.** After you accept the cookie banner, we use Google Analytics 4 to understand how ngxviewbuilder.io is used, both the product page and the docs: pages visited, approximate location (derived from a truncated/anonymized IP), device and browser type, referrer, on-site search terms, and a small number of custom interaction events (e.g. which code snippets get copied, which demo tab you open, which links people follow from the product page). Your answer to the banner applies to the whole of ngxviewbuilder.io, so you are asked once. If you decline or don't respond to the banner, no analytics data is sent and no analytics cookie is set.
 
 **Live demo.** The structure you build in the demo (`/demo`) is saved only in your browser's local storage. We do not receive, store, or process it on any server.
-
-**Buying a license and the console.** When you buy a license we keep what we need to deliver and support it: your name, e-mail address and company (and VAT number, if you give one), your order and its amount, the licenses and keys issued, the people you add to your organization, and the support conversations you start in the console. We never see your card details: payment happens in Paddle's checkout, and Paddle.com processes it as our Merchant of Record under [its own privacy policy](https://www.paddle.com/legal/privacy). If you ask for a pro forma invoice and pay by bank transfer, we also keep your company's billing details and the payer's name and bank account as they appear on the transfer, because accounting law requires it.
-
-**License checks.** The builder can send its license key and the domain it runs on (`window.location.hostname`) to our license service, and the hosted AI access (MCP) server checks the key the same way. We use this only to confirm that the key is genuine and active.
 
 **AI access (MCP).** When you connect the builder to your own AI client, our hosted MCP server relays the tool calls between them while they are in transit: the view structure the AI reads or changes, screenshots of the Preview it asks for, and the requests you send with **Ask AI** (your words plus the names, types, labels and option values of the view's fields, never form data). The server keeps nothing on disk and does not log any of it; an Ask AI request stays in memory until it is answered or five minutes old. Your conversation with the AI is between you and your AI provider, under its terms. You can run the MCP server yourself to keep all of it inside your network.
 
@@ -18889,11 +18752,11 @@ Analytics processing relies on your **consent** (GDPR Art. 6(1)(a)), which you c
 
 ## Third parties
 
-**Paddle.com** sells the licenses for us as Merchant of Record in the online checkout and handles those payments, invoices, taxes and refunds. E-mails from the console (sign-in links, receipts for license changes, support replies) are sent through **Resend**, with click and open tracking turned off. We use **Google Analytics** (Google Ireland Limited) as a data processor for the analytics described above. Google's own privacy policy and data-transfer safeguards apply to its processing: [policies.google.com/privacy](https://policies.google.com/privacy). Video lessons in the documentation are hosted on **YouTube** (Google Ireland Limited). A page with a lesson shows only a picture stored on this site; the YouTube player loads from youtube-nocookie.com when you press play, and from then on YouTube's privacy policy applies to that video. We do not sell your data or share it with anyone else.
+We use **Google Analytics** (Google Ireland Limited) as a data processor for the analytics described above. Google's own privacy policy and data-transfer safeguards apply to its processing: [policies.google.com/privacy](https://policies.google.com/privacy). Video lessons in the documentation are hosted on **YouTube** (Google Ireland Limited). A page with a lesson shows only a picture stored on this site; the YouTube player loads from youtube-nocookie.com when you press play, and from then on YouTube's privacy policy applies to that video. We do not sell your data or share it with anyone else.
 
 ## Retention
 
-Analytics data is retained according to our Google Analytics account settings. Emails are kept as long as needed to handle your inquiry and any follow-up. Account, order and license records are kept while your account exists and afterwards for as long as Lithuanian accounting and tax law requires.
+Analytics data is retained according to our Google Analytics account settings. Emails are kept as long as needed to handle your inquiry and any follow-up.
 
 ## Your rights
 
@@ -18906,111 +18769,5 @@ The Site is not directed at children, and we do not knowingly collect data from 
 ## Changes
 
 We may update this policy as the product evolves. The "last updated" date above will reflect any change.
-
----
-
-## Refund Policy
-
-Source: https://ngxviewbuilder.io/refund
-
-# Refund Policy
-
-*Last updated: 13 December 2026*
-
-If the builder turns out not to be right for you, you get your money back.
-
-## 14 days, no questions asked
-
-You can ask for a full refund within **14 days** of the purchase. This applies to new licenses and to renewals. You do not need to give a reason.
-
-## How to ask
-
-Pick whichever is easier:
-
-- reply to the receipt Paddle sent you, or look up the order at [paddle.net](https://paddle.net);
-- or write to us at **[info@heydelabs.com](mailto:info@heydelabs.com)** with your order number or the e-mail address you paid with.
-
-Orders from the online checkout are processed by Paddle.com, our Merchant of Record, so the refund is paid out by Paddle to the card or account you paid with. It usually shows up within 5 to 10 business days, depending on your bank.
-
-If you paid a pro forma invoice by bank transfer, write to us. We transfer the money back to the account it came from, within 14 days of your request, and send you a credit note.
-
-## What happens to the license
-
-A refunded license is revoked. AI access stops at once, and the builder shows the watermark again the next time it checks the key with our license service, which it does at least once a week.
-
-## After 14 days
-
-After 14 days we do not refund licenses, except where the law requires it or when we cannot deliver what you paid for (for example, the keys never reached you and we could not fix it). If something is not working, write to us anyway: most problems are solved faster than a refund.
-
-## Who handles it
-
-The license is sold by Heyde Labs, MB ([Terms of Sale](https://ngxviewbuilder.io/terms)). Payments in the online checkout are handled by Paddle.com; bank transfers come to us directly. Questions about this policy: [info@heydelabs.com](mailto:info@heydelabs.com).
-
----
-
-## Terms of Sale
-
-Source: https://ngxviewbuilder.io/terms
-
-# Terms of Sale
-
-*Last updated: 13 December 2026*
-
-These terms apply when you buy a license for the NGX View Builder builder (`@ngxviewbuilder/designer` and the plugins that follow it) on **ngxviewbuilder.io** or **console.ngxviewbuilder.io**.
-
-## Who sells the license
-
-NGX View Builder is made by **Heyde Labs, MB**, company code 308168362, Europos pr. 34-47, LT-46370 Kaunas, Lithuania ("we", "us"). You can reach us at **[info@heydelabs.com](mailto:info@heydelabs.com)**.
-
-Orders placed in the online checkout are conducted by our online reseller **Paddle.com**. Paddle.com is the Merchant of Record for those orders. Paddle provides all customer service inquiries and handles returns for them. When you pay there, you also accept [Paddle's buyer terms](https://www.paddle.com/legal/buyer-terms), and the invoice comes from Paddle.
-
-If your organization cannot pay online, you can pay by bank transfer instead. Write to [info@heydelabs.com](mailto:info@heydelabs.com) with your company details and the number of developers, and we send you a pro forma invoice. For these orders Heyde Labs, MB sells the license to you directly and issues the final invoice itself; Paddle is not involved.
-
-## What you buy
-
-| | Price | What it includes |
-| --- | --- | --- |
-| License | €399 once, per developer | 12 months of builder updates and support. Every builder version released in those 12 months keeps working for you forever. |
-| Renewal | €199 per developer, per year | Another 12 months of updates and support, from the second year on. Optional. |
-
-A license is for one developer (one seat). A team buys one seat per developer who works in the builder. Seats belong to the organization that bought them, and the organization's owner can give a seat to another developer in the console at any time.
-
-The runtime (`@ngxviewbuilder/runtime`) is free and needs no license. Applications that only render views never need one.
-
-Prices are in euros. In the EU, the UK and other countries where prices are usually shown with tax, they include VAT. Elsewhere, sales tax is added at checkout where it applies. Paddle works out the tax for your country and shows the final amount before you pay. With a valid EU VAT number entered at checkout, the VAT is taken off. On a pro forma invoice the same prices apply, and the invoice shows the final amount and any tax that applies to it.
-
-## How you get the license
-
-Once Paddle confirms the payment, we create an account in the console for the e-mail address used at checkout (or add the license to the account you already have) and send you a link to set your password. Your license keys are in the console, one per seat. This usually takes a minute or two. If nothing arrives within an hour, write to us.
-
-When you pay by bank transfer, the same happens within one business day after the payment reaches our account. The pro forma invoice is valid for 14 days.
-
-## How you may use it
-
-Use of the builder is governed by the **NGX View Builder Commercial License Agreement**, which ships as `LICENSE.md` in the `@ngxviewbuilder/designer` package and is summarized on the [Licensing](https://ngxviewbuilder.io/developers/licensing) page. In short: client work is included, the versions released during your paid period are yours to keep, and you may not redistribute the library on its own or get around the license check.
-
-## Renewal
-
-Renewal is never automatic. We do not keep a card on file and do not charge you again. The console shows when your 12 months end, and you renew there if you want another year. If you skip it, the versions you already have keep working without a watermark.
-
-## Refunds
-
-You can get a full refund within **14 days** of the purchase, no questions asked. See the [Refund Policy](https://ngxviewbuilder.io/refund).
-
-## Support
-
-Technical support comes with every active license and is given by e-mail at [support@ngxviewbuilder.io](mailto:support@ngxviewbuilder.io). Questions about orders, invoices and licenses go to [info@heydelabs.com](mailto:info@heydelabs.com). Bugs and questions can also go to [GitHub](https://github.com/ngxviewbuilder/ngx-view-builder-community/issues).
-
-## Warranty and liability
-
-We build NGX View Builder with care and fix the bugs you report, but the software is provided as it is, without any promise that it fits every purpose or never fails. Our total liability for any claim connected to a license is limited to the amount you paid for it in the 12 months before the claim. Nothing here limits liability that the law does not allow to be limited, and if you buy as a consumer, your statutory rights stay in place.
-
-## Law
-
-These terms are governed by the law of the Republic of Lithuania. Disputes go to the courts of Lithuania, unless the law of your country gives you, as a consumer, the right to use your local courts.
-
-## Changes
-
-We may update these terms. A change applies to purchases made after the "last updated" date above, never to licenses you already bought.
 
 ---

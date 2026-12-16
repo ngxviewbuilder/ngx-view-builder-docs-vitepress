@@ -5,7 +5,7 @@ description: Build Angular forms, dashboards, and data views without writing cod
 
 # Introduction for creators
 
-NGX View Builder is a visual builder. You drag elements onto a canvas, configure them in the properties sidebar, and the result is a complete view (a form, a data screen, or a multi-step flow) that the application renders to end users.
+NGX View Builder is an open source (MIT) visual builder. You drag elements onto a canvas, configure them in the properties sidebar, and the result is a complete view (a form, a data screen, or a multi-step flow) that the application renders to end users.
 
 You never write Angular code. Everything you configure is stored as a view definition (JSON) that developers plug into the application.
 

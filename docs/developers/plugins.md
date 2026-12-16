@@ -26,7 +26,7 @@ providers: [ provideNgxViewBuilderTemplates() ],
 | `@ngxviewbuilder/plugin-docs` | `provideNgxViewBuilderDocs({ storage })` | Field documentation: a **Documentation** section in the Properties panel and a **Documentation** tab with a field reference ready for Confluence, kept apart from the view JSON ([creators](../creators/documentation), [reference](./plugin-docs)) |
 | `@ngxviewbuilder/plugin-openapi` | `provideNgxViewBuilderOpenApi({ specs })` | Your OpenAPI description in the builder: an **API** tab that lists every endpoint like Swagger UI, and an endpoint search in the data source editor that fills in the URL, method and request body ([creators](../creators/api), [reference](./plugin-openapi)) |
 
-The Logic map, Documentation and OpenAPI plugins need a license key in the builder settings ([Licensed plugins](./licensing#licensed-plugins)); the Templates plugin does not. They install `@ngxviewbuilder/plugin-shared` with them, a small package with the logic analysis, the license notice and the plugin icons they share. You never add it yourself.
+Every plugin is open source under MIT, like the rest of NGX View Builder, and needs no key. The Logic map, Documentation and OpenAPI plugins install `@ngxviewbuilder/plugin-shared` with them, a small package with the logic analysis and the plugin icons they share. You never add it yourself.
 
 Every plugin text follows the builder's language; see [Translating the plugins](./ui-translations#translating-the-plugins).
 

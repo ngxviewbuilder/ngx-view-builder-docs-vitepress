@@ -109,9 +109,7 @@ A server on the builder's own host is stored as a path (`/api/ws/orders`), which
 
 The API tab can send a request for a `GET` endpoint, with fields for its path and query parameters, and shows the status, the time it took and the answer. It goes through your `HttpClient` as well. Other methods are only described, never sent from the tab, so browsing the API cannot change data on your server.
 
-## License
-
-The tab and the data source row work with a genuine, unexpired license key in the builder settings, the same rule as the other [licensed plugins](./licensing#licensed-plugins). Without one they show what is missing and where the key goes. Data sources made with the plugin keep working at runtime with or without a key, because the runtime does not need the plugin at all.
+Data sources made with the plugin keep working at runtime without it, because the runtime does not need the plugin at all.
 
 ## Translations
 

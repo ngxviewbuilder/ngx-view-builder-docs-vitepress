@@ -20,8 +20,8 @@ what your application does.
 
 | Package | You need it when | License |
 | --- | --- | --- |
-| `@ngxviewbuilder/runtime` | Your app renders saved views | Free forever, no key |
-| `@ngxviewbuilder/designer` | Your app also hosts the visual editor | Commercial |
+| `@ngxviewbuilder/runtime` | Your app renders saved views | MIT |
+| `@ngxviewbuilder/designer` | Your app also hosts the visual editor | MIT |
 
 The runtime stands on its own. The designer does not: it declares the runtime as a
 peer dependency pinned to the exact same version, because both halves are built from
@@ -51,9 +51,8 @@ npm install @ngxviewbuilder/plugin-templates
 
 Up to and including 0.4.1 both halves lived in one `ngx-view-builder` package. An application that
 only rendered views still installed the whole visual editor, roughly 28% of the code
-it would never execute, under a commercial license it did not need. Splitting the
-package means a runtime-only application now installs neither the editor code nor the
-license terms that come with it.
+it would never execute. Splitting the package means a runtime-only application now
+installs none of the editor code.
 
 ## Minimal app config
 

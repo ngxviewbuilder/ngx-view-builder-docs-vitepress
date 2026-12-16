@@ -45,7 +45,7 @@ export class ClientFormComponent {
 | `pageJson` | `IStructure \| string` | The view definition |
 | `dataJson` | `Record<string, unknown> \| string` | Initial form data (edit scenarios) |
 | `language` / `theme` | `string` / `'light'\|'dark'` | Localisation & scheme |
-| `runtimeSettings` | `INgxViewBuilderBuilderSettings` | Variables, data sources, license… |
+| `runtimeSettings` | `INgxViewBuilderBuilderSettings` | Variables, data sources, AI access… |
 | `contentTranslations` / `uiDictionaries` | dictionaries | Translations |
 | `cssVariables` | `Record<string,string>` | Token overrides |
 | `externalConfig` / `externalConfigUrl` | object / URL | Host config |
